@@ -5,10 +5,10 @@
 }
 
 body {
-    width: 400px;
-    min-height: 500px;
+    width: 500px;
+    min-height: 600px;
     font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #008197 0%, #1554bb 100%);
     padding: 20px;
 }
 
@@ -61,7 +61,7 @@ input[type="datetime-local"] {
 .btn {
     width: 100%;
     padding: 10px;
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    background: linear-gradient(135deg, #008197 0%, #1554bb 100%);
     color: white;
     border: none;
     border-radius: 8px;
@@ -86,6 +86,12 @@ input[type="datetime-local"] {
 .reminder-text {
     font-weight: bold;
     color: #333;
+    font-size: 12px;
+    word-wrap: break-word;
+    /* Breaks long words if needed */
+    word-break: break-word;
+    /* Alternative for better wrapping */
+    white-space: normal;
     margin-bottom: 5px;
 }
 
@@ -122,7 +128,7 @@ input[type="datetime-local"] {
     transform: translate(-50%, -50%);
     width: 500px;
     height: 500px;
-    background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #00b4db 100%);
+    background: linear-gradient(135deg, #008197 0%, #1554bb 100%);
     border-radius: 20px;
     box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
     z-index: 10000;
@@ -205,4 +211,55 @@ input[type="datetime-local"] {
     bottom: 0;
     background: rgba(0, 0, 0, 0.5);
     z-index: 9999;
+}
+/* Add to your existing styles.css */
+
+.datetime-custom {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.datetime-input {
+    flex: 1;
+    padding: 8px;
+    border: 2px solid #ddd;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.btn-small {
+    padding: 8px 15px;
+    background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: all 0.2s;
+    white-space: nowrap;
+}
+
+.btn-small:hover {
+    transform: translateY(-1px);
+    opacity: 0.9;
+}
+
+.time-status {
+    margin-top: 8px;
+    font-size: 12px;
+    padding: 5px;
+    border-radius: 5px;
+}
+
+.time-status.confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.time-status.error {
+    background: #f8d7da;
+    color: #721c24;
 }

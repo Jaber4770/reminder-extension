@@ -1,5 +1,16 @@
 let reminders = [];
 
+// DOM Elements
+const dateInput = document.getElementById('reminderDate');
+const timeInput = document.getElementById('reminderTime');
+const confirmDateTimeBtn = document.getElementById('confirmDateTime');
+const timeStatus = document.getElementById('timeStatus');
+const reminderText = document.getElementById('reminderText');
+const setReminderBtn = document.getElementById('setReminder');
+
+let selectedDateTime = null;
+let selectedDateTimeStamp = null;
+
 // Load reminders from storage
 async function loadReminders() {
     const result = await chrome.storage.local.get(['reminders']);
@@ -23,7 +34,7 @@ function displayReminders() {
 
     container.innerHTML = reminders.map((reminder, index) => `
     <div class="reminder-item">
-      <div class="reminder-text">${escapeHtml(reminder.text)}</div>
+      <div class="reminder-text" style="font-size:14px;">${escapeHtml(reminder.text)}</div>
       <div class="reminder-time">${new Date(reminder.time).toLocaleString()}</div>
       <button class="delete-btn" data-index="${index}">×</button>
     </div>
@@ -50,22 +61,60 @@ async function deleteReminder(index) {
     displayReminders();
 }
 
+// Confirm date and time
+if (confirmDateTimeBtn) {
+    confirmDateTimeBtn.addEventListener('click', () => {
+        const date = dateInput.value;
+        const time = timeInput.value;
+
+        if (!date || !time) {
+            alert('Please select both date and time');
+            return;
+        }
+
+        const dateTimeString = `${date}T${time}`;
+        const selectedTime = new Date(dateTimeString).getTime();
+        const now = Date.now();
+
+        if (isNaN(selectedTime)) {
+            alert('Please select a valid date and time');
+            return;
+        }
+
+        if (selectedTime <= now) {
+            alert('Please select a future date and time');
+            return;
+        }
+
+        selectedDateTime = dateTimeString;
+        selectedDateTimeStamp = selectedTime;
+        const formattedDate = new Date(dateTimeString).toLocaleString();
+        timeStatus.textContent = `✓ Time confirmed: ${formattedDate}`;
+        timeStatus.className = 'time-status confirmed';
+
+        // Visual feedback on confirm button
+        confirmDateTimeBtn.style.background = '#10b981';
+        setTimeout(() => {
+            confirmDateTimeBtn.style.background = '';
+        }, 500);
+    });
+}
+
 // Set a new reminder
 async function setReminder() {
-    const text = document.getElementById('reminderText').value.trim();
-    const dateTime = document.getElementById('reminderTime').value;
+    const text = reminderText.value.trim();
 
     if (!text) {
         alert('Please enter a reminder message');
         return;
     }
 
-    if (!dateTime) {
-        alert('Please set a date and time');
+    if (!selectedDateTime || !selectedDateTimeStamp) {
+        alert('Please select and confirm a date and time using the "Confirm" button');
         return;
     }
 
-    const reminderTime = new Date(dateTime).getTime();
+    const reminderTime = selectedDateTimeStamp;
     const now = Date.now();
 
     if (reminderTime <= now) {
@@ -83,16 +132,32 @@ async function setReminder() {
     await saveReminders();
 
     // Set Chrome alarm
-    const delayInMinutes = (reminderTime - now) / (1000 * 60);
-    await chrome.alarms.create(`reminder_${reminder.id}`, {
-        when: reminderTime
-    });
+    try {
+        await chrome.alarms.create(`reminder_${reminder.id}`, {
+            when: reminderTime
+        });
+        console.log('Alarm set for:', new Date(reminderTime).toLocaleString());
+    } catch (error) {
+        console.error('Failed to set alarm:', error);
+        alert('Failed to set reminder. Please try again.');
+        reminders.pop();
+        await saveReminders();
+        return;
+    }
 
     // Clear form
-    document.getElementById('reminderText').value = '';
-    document.getElementById('reminderTime').value = '';
+    reminderText.value = '';
+    dateInput.value = '';
+    timeInput.value = '';
+    selectedDateTime = null;
+    selectedDateTimeStamp = null;
+    timeStatus.textContent = '';
+    timeStatus.className = 'time-status';
 
     displayReminders();
+
+    // Show success message
+    alert('✓ Reminder set successfully for ' + new Date(reminderTime).toLocaleString());
 }
 
 // Helper function to escape HTML
@@ -103,7 +168,7 @@ function escapeHtml(text) {
 }
 
 // Event listeners
-document.getElementById('setReminder').addEventListener('click', setReminder);
+setReminderBtn.addEventListener('click', setReminder);
 
 // Load reminders when popup opens
 loadReminders();

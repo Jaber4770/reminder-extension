@@ -8,7 +8,7 @@
 
 <body>
     <div class="container">
-        <h2>📝 Set Reminder</h2>
+        <h2 style="font-size: 30px;">📝 Set Reminder</h2>
 
         <div class="form-group">
             <label for="reminderText">Reminder Message</label>
@@ -16,8 +16,13 @@
         </div>
 
         <div class="form-group">
-            <label for="reminderTime">Reminder Date & Time</label>
-            <input type="datetime-local" id="reminderTime">
+            <label>Reminder Date & Time</label>
+            <div class="datetime-custom">
+                <input type="date" id="reminderDate" class="datetime-input">
+                <input type="time" id="reminderTime" class="datetime-input">
+                <button id="confirmDateTime" class="btn-small">Confirm</button>
+            </div>
+            <div id="timeStatus" class="time-status"></div>
         </div>
 
         <button id="setReminder" class="btn">Set Reminder</button>
@@ -26,6 +31,8 @@
             <h3>Active Reminders</h3>
             <div id="remindersContainer"></div>
         </div>
+        <p style="text-align: center; color: gray; font-weight: semibold; font-size: 15px;">Created by Jaber Ahmed. CS
+            student at UniMe.</p>
     </div>
 
     <script src="popup.js"></script>
