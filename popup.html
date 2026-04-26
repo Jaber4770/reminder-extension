@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <h2>📝 Set Reminder</h2>
+
+        <div class="form-group">
+            <label for="reminderText">Reminder Message</label>
+            <textarea id="reminderText" rows="3" placeholder="What do you want to remember?"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label for="reminderTime">Reminder Date & Time</label>
+            <input type="datetime-local" id="reminderTime">
+        </div>
+
+        <button id="setReminder" class="btn">Set Reminder</button>
+
+        <div class="reminders-list">
+            <h3>Active Reminders</h3>
+            <div id="remindersContainer"></div>
+        </div>
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+
+</html>
